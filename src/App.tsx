@@ -1,6 +1,6 @@
-import { Suspense, useState, useLayoutEffect, useMemo } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
-import { OrbitControls, Gltf, useGLTF } from '@react-three/drei'
+import { Suspense, useLayoutEffect, useMemo } from 'react'
+import { Canvas} from '@react-three/fiber'
+import { OrbitControls, useGLTF } from '@react-three/drei'
 import { EffectComposer, Bloom, ToneMapping } from '@react-three/postprocessing'
 
 import * as THREE from 'three'
@@ -8,12 +8,11 @@ import * as THREE from 'three'
 import Surroundings from './components/Surroundings.tsx'
 import Menu from './components/Menu'
 import LoadingScreen from "./components/LoadingScreen.tsx"
-import StartScreen from './components/StartScreen'
 
 const MODEL_URL = '/scene.glb'
 
 function Model() {
-    const { scene, nodes } = useGLTF(MODEL_URL)
+    const { scene } = useGLTF(MODEL_URL)
 
     const signCenter = useMemo(() => {
         scene.updateMatrixWorld(true)
