@@ -1,6 +1,6 @@
 import { Suspense, useLayoutEffect, useMemo, useState } from 'react'
 import { Canvas, type ThreeEvent, useThree } from '@react-three/fiber'
-import { OrbitControls, useGLTF } from '@react-three/drei'
+import { OrbitControls, useGLTF, Stars } from '@react-three/drei'
 import { EffectComposer, Bloom, ToneMapping } from '@react-three/postprocessing'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 
@@ -13,16 +13,20 @@ import LoadingScreen from "./components/LoadingScreen.tsx"
 const MODEL_URL = '/scene.glb'
 // Seat Position and view, change values here if u want
 const SEAT_POS = new THREE.Vector3(-20,-3,-26);
-const SEAT_VIEW = new THREE.Vector3(-19.0,-15,0);
-function Model() {
-    const [modelUrl, setModelUrl] = useState(MODEL_URL);
+function Model({
+  modelUrl,
+  setModelUrl,
+}: {
+  modelUrl: string
+  setModelUrl: (url: string) => void
+}) {
+    const isInside = modelUrl !== MODEL_URL;
     const { nodes,  scene } = useGLTF(modelUrl);
     console.log(modelUrl, Object.keys(nodes))
     const [hovered, setHovered]= useState(false);
     if (typeof document !== 'undefined') {
       document.body.style.cursor = hovered ? 'pointer' : 'auto';
     }
-    const isInside = modelUrl !== MODEL_URL;
     const camera = useThree((s) => s.camera);
     const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
     
@@ -45,23 +49,20 @@ function Model() {
         const emit = scene.getObjectByName('Emit_Lights_Interior') as THREE.Mesh | undefined;
         if (emit) {
           const m = emit.material as THREE.MeshStandardMaterial;
-          m.emissiveIntensity = 3;
+          m.emissiveIntensity = 1.5;
         }
     }, [scene])
     
     // Lock Camera
     useLayoutEffect(() => {
       if (!controls || !isInside) return;
-      const direction = SEAT_VIEW.clone().sub(SEAT_POS).normalize();
       camera.position.copy(SEAT_POS);
-      controls.target.copy(SEAT_POS).add(direction.multiplyScalar(0.1));
-      
-      controls.minDistance = 0.01;
-      controls.maxDistance = 0.01;
-      controls.enableZoom = false;
-      controls.rotateSpeed = -0.3;
-      controls.minPolarAngle = Math.PI * 0.25;
-      controls.maxPolarAngle = Math.PI * 0.75;
+      const menu = scene.getObjectByName("menupart");
+      if (!menu) return;
+      const box = new THREE.Box3().setFromObject(menu);
+      const center = box.getCenter(new THREE.Vector3());
+      const direction = center.clone().sub(camera.position).normalize();
+      controls.target.copy(camera.position).addScaledVector(direction, 0.01);
       controls.update()
     }, [isInside, camera, controls])
     // Functions for events
@@ -88,10 +89,10 @@ function Model() {
       }, [scene])
       if (!center) return null;
       return <>
-          <ambientLight intensity={0.3} color="#ffe8c8" />
+          <ambientLight intensity={0.2} color="#ffe8c8" />
           <pointLight 
             position={[center.x, center.y - 2, center.z]}
-            color="ffcc88"
+            color="#ffcc88"
             intensity={300}
             distance={0}
             decay={2}
@@ -134,27 +135,36 @@ function Model() {
 
 export default function App() {
     //const [started, setStarted] = useState(false)
-
+    const [modelUrl, setModelUrl] = useState(MODEL_URL);
+    const isInside = modelUrl !== MODEL_URL;
     return (
         <div style={{ width: '100vw', height: '100vh' }}>
-            <Canvas shadows camera={{ position: [100, 100, 100], fov: 60 }}>
+            <Canvas shadows gl={{antialias:false}} camera={{ position: [100, 100, 100], fov: 60 }}>
                 <Suspense fallback={null}>
                     { /* <Gltf src={MODEL_URL} castShadow receiveShadow /> */ }
-                    <Model />
+                    <Model modelUrl={modelUrl} setModelUrl={setModelUrl}/>
                 </Suspense>
-
-                <Surroundings />
+                {isInside && (
+                  <>
+                  <color attach="background" args={['#05070d']} />
+                  <Stars radius={100} depth={50} count={2000} factor={4} fade />
+                  </>
+                )}
+                {!isInside && <Surroundings />}
 
                 <OrbitControls
-                    makeDefault
-                    enablePan={false}
-                    minDistance={70}
-                    maxDistance={150}
-                    maxPolarAngle={Math.PI / 2}
-                    target={[0, 10, 0]}
+                   makeDefault
+                   enablePan={false}
+                   enableZoom={!isInside}
+                   rotateSpeed={isInside ? -0.3 : 1}
+                   minDistance={isInside ? 0.05 : 70}
+                   maxDistance={isInside ? 1 : 150}
+                   minPolarAngle={isInside ? Math.PI * 0.25 : 0}
+                   maxPolarAngle={isInside ? Math.PI * 0.75 : Math.PI / 2}
+                   target={isInside ? [-20, -3.11, -26] : [0,10,0]}
                 />
 
-                <EffectComposer>
+                <EffectComposer multisampling={0}>
                     <Bloom mipmapBlur luminanceThreshold={1} intensity={0.2} />
                     <ToneMapping />
                 </EffectComposer>
