@@ -12,8 +12,8 @@ import LoadingScreen from "./components/LoadingScreen.tsx"
 
 const MODEL_URL = '/scene.glb'
 // Seat Position and view, change values here if u want
-const SEAT_POS = new THREE.Vector3(0,8,0);
-const SEAT_VIEW = new THREE.Vector3(5,6,0);
+const SEAT_POS = new THREE.Vector3(-18.5,-3,-26);
+const SEAT_VIEW = new THREE.Vector3(-19.0,-15,0);
 function Model() {
     const [modelUrl, setModelUrl] = useState(MODEL_URL);
     const { nodes,  scene } = useGLTF(modelUrl);
@@ -42,8 +42,28 @@ function Model() {
                 obj.receiveShadow = true
             }
         })
-        const emit = scene.getObjectByName('Emit_Lights')
+        const emit = scene.getObjectByName('Emit_Lights_Interior') as THREE.Mesh | undefined;
+        if (emit) {
+          const m = emit.material as THREE.MeshStandardMaterial;
+          m.emissiveIntensity = 3;
+        }
     }, [scene])
+    
+    // Lock Camera
+    useLayoutEffect(() => {
+      if (!controls || !isInside) return;
+      const direction = SEAT_VIEW.clone().sub(SEAT_POS).normalize();
+      camera.position.copy(SEAT_POS);
+      controls.target.copy(SEAT_POS).add(direction.multiplyScalar(0.1));
+      
+      controls.minDistance = 0.01;
+      controls.maxDistance = 0.01;
+      controls.enableZoom = false;
+      controls.rotateSpeed = -0.3;
+      controls.minPolarAngle = Math.PI * 0.25;
+      controls.maxPolarAngle = Math.PI * 0.75;
+      controls.update()
+    }, [isInside, camera, controls])
     // Functions for events
     function handleDoorClicked(event: ThreeEvent<MouseEvent>) {
       event.stopPropagation();
