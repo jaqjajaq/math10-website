@@ -1,5 +1,5 @@
 import { Suspense, useLayoutEffect, useMemo, useState } from 'react'
-import { Canvas, type ThreeEvent, useThree } from '@react-three/fiber'
+import { Canvas, type ThreeEvent, useThree, createPortal } from '@react-three/fiber'
 import { OrbitControls, useGLTF, Stars } from '@react-three/drei'
 import { EffectComposer, Bloom, ToneMapping } from '@react-three/postprocessing'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -49,7 +49,8 @@ function Model({
         const emit = scene.getObjectByName('Emit_Lights_Interior') as THREE.Mesh | undefined;
         if (emit) {
           const m = emit.material as THREE.MeshStandardMaterial;
-          m.emissiveIntensity = 1.5;
+          m.emissive.set('#ffeedd');
+          m.emissiveIntensity = 2.5;
         }
     }, [scene])
     
@@ -78,29 +79,49 @@ function Model({
     function handlePointerOut() {
       setHovered(false);
     }
-    // Interior Lights function 
-    function InteriorLights({ scene }: { scene: THREE.Object3D}) {
-      const center = useMemo(() => {
-        scene.updateMatrixWorld(true);
-        const emit = scene.getObjectByName('Emit_Lights_Interior');
-        if (!emit) return null;
-        const box = new THREE.Box3().setFromObject(emit);
-        return box.getCenter(new THREE.Vector3());
-      }, [scene])
-      if (!center) return null;
-      return <>
-          <ambientLight intensity={0.2} color="#ffe8c8" />
-          <pointLight 
-            position={[center.x, center.y - 2, center.z]}
-            color="#ffcc88"
-            intensity={300}
-            distance={0}
-            decay={2}
-            castShadow
-            shadow-bias={-0.0005}
-          />
-      </>   
+    // Interior Lights function
+    function InteriorLights({ scene }: { scene: THREE.Object3D }) {
+      const lightEntries = useMemo(() => {
+        const entries: { target: THREE.Object3D; center: THREE.Vector3 }[] = [];
+    
+        scene.traverse((obj) => {
+          if (obj instanceof THREE.Mesh && obj.name.startsWith("Emit_Lights_Interior")) {
+            const center = new THREE.Vector3();
+            obj.geometry.computeBoundingBox();
+            if (obj.geometry.boundingBox) {
+              obj.geometry.boundingBox.getCenter(center);
+            }
+            center.y -= 0.2;
+            entries.push({ target: obj, center });
+          }
+        });
+    
+        return entries;
+      }, [scene]);
+    
+      if (!isInside) return null;
+    
+      return (
+        <>
+          <ambientLight intensity={1} color="#ffe8c8" />
+          {lightEntries.map(({ target, center }) =>
+            createPortal(
+              <pointLight
+                key={target.uuid}
+                position={center}
+                color="#ffcc88"
+                intensity={20}
+                distance={10}
+                decay={2}
+              />,
+              target
+            )
+          )}
+        </>
+      );
     }
+
+      
     return <>
         <primitive object={scene} />
         {signCenter && (
