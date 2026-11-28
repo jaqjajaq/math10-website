@@ -1,7 +1,8 @@
-import { Suspense, useLayoutEffect, useMemo } from 'react'
-import { Canvas} from '@react-three/fiber'
+import { Suspense, useLayoutEffect, useMemo, useState } from 'react'
+import { Canvas, type ThreeEvent, useThree } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import { EffectComposer, Bloom, ToneMapping } from '@react-three/postprocessing'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 
 import * as THREE from 'three'
 
@@ -10,10 +11,21 @@ import Menu from './components/Menu'
 import LoadingScreen from "./components/LoadingScreen.tsx"
 
 const MODEL_URL = '/scene.glb'
-
+// Seat Position and view, change values here if u want
+const SEAT_POS = new THREE.Vector3(0,8,0);
+const SEAT_VIEW = new THREE.Vector3(5,6,0);
 function Model() {
-    const { scene } = useGLTF(MODEL_URL)
-
+    const [modelUrl, setModelUrl] = useState(MODEL_URL);
+    const { nodes,  scene } = useGLTF(modelUrl);
+    console.log(modelUrl, Object.keys(nodes))
+    const [hovered, setHovered]= useState(false);
+    if (typeof document !== 'undefined') {
+      document.body.style.cursor = hovered ? 'pointer' : 'auto';
+    }
+    const isInside = modelUrl !== MODEL_URL;
+    const camera = useThree((s) => s.camera);
+    const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+    
     const signCenter = useMemo(() => {
         scene.updateMatrixWorld(true)
         const sign = scene.getObjectByName('Neon_Light') // ← your sign's name in Blender
@@ -21,7 +33,8 @@ function Model() {
             ? new THREE.Box3().setFromObject(sign).getCenter(new THREE.Vector3())
             : null
     }, [scene])
-
+    
+    
     useLayoutEffect(() => {
         scene.traverse((obj) => {
             if (obj instanceof THREE.Mesh) {
@@ -29,8 +42,44 @@ function Model() {
                 obj.receiveShadow = true
             }
         })
+        const emit = scene.getObjectByName('Emit_Lights')
     }, [scene])
+    // Functions for events
+    function handleDoorClicked(event: ThreeEvent<MouseEvent>) {
+      event.stopPropagation();
+      setModelUrl('/cafewtf_interior.glb')
+    }
 
+    function handlePointerOver(event: ThreeEvent<PointerEvent>) {
+        event.stopPropagation();
+        setHovered(true);
+    }
+    function handlePointerOut() {
+      setHovered(false);
+    }
+    // Interior Lights function 
+    function InteriorLights({ scene }: { scene: THREE.Object3D}) {
+      const center = useMemo(() => {
+        scene.updateMatrixWorld(true);
+        const emit = scene.getObjectByName('Emit_Lights_Interior');
+        if (!emit) return null;
+        const box = new THREE.Box3().setFromObject(emit);
+        return box.getCenter(new THREE.Vector3());
+      }, [scene])
+      if (!center) return null;
+      return <>
+          <ambientLight intensity={0.3} color="#ffe8c8" />
+          <pointLight 
+            position={[center.x, center.y - 2, center.z]}
+            color="ffcc88"
+            intensity={300}
+            distance={0}
+            decay={2}
+            castShadow
+            shadow-bias={-0.0005}
+          />
+      </>   
+    }
     return <>
         <primitive object={scene} />
         {signCenter && (
@@ -42,7 +91,25 @@ function Model() {
                 decay={2}
             />
         )}
+        <InteriorLights scene={scene}/> 
+        {nodes.Wood_Light && (
+          <primitive 
+              object={nodes.Wood_Light}
+              onClick={handleDoorClicked}
+              onPointerOver={handlePointerOver}
+              onPointerOut={handlePointerOut}
+          />
+        )}
+        {nodes.Wood_Darker && (
+          <primitive
+              object={nodes.Wood_Darker}
+              onClick={handleDoorClicked}
+              onPointerOver={handlePointerOver}
+              onPointerOut={handlePointerOut}
+          />
+        )}
     </>
+
 }
 
 export default function App() {
