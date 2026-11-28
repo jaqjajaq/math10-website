@@ -12,7 +12,7 @@ import LoadingScreen from "./components/LoadingScreen.tsx"
 
 const MODEL_URL = '/scene.glb'
 // Seat Position and view, change values here if u want
-const SEAT_POS = new THREE.Vector3(-18.5,-3,-26);
+const SEAT_POS = new THREE.Vector3(-20,-3,-26);
 const SEAT_VIEW = new THREE.Vector3(-19.0,-15,0);
 function Model() {
     const [modelUrl, setModelUrl] = useState(MODEL_URL);
