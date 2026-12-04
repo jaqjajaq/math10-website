@@ -66,19 +66,45 @@ function Model({
       controls.target.copy(camera.position).addScaledVector(direction, 0.01);
       controls.update()
     }, [isInside, camera, controls])
-    // Functions for events
+    // Event Functions
     function handleDoorClicked(event: ThreeEvent<MouseEvent>) {
-      event.stopPropagation();
-      setModelUrl('/cafewtf_interior.glb')
+        event.stopPropagation();
+        setModelUrl('/cafewtf_interior.glb')
     }
 
     function handlePointerOver(event: ThreeEvent<PointerEvent>) {
         event.stopPropagation();
         setHovered(true);
     }
+
     function handlePointerOut() {
-      setHovered(false);
+        setHovered(false);
     }
+    
+    function appetizer(event: ThreeEvent<PointerEvent>) {
+        event.stopPropagation();
+        // TODO: implement appetizer function
+        console.log("appetizer be like");
+    }
+
+    function mains(event: ThreeEvent<PointerEvent>) {
+        event.stopPropagation();
+        // TOOD: implement mains function
+        console.log("mains be like");
+    }
+
+    function dessert(event: ThreeEvent<PointerEvent>) {
+        event.stopPropagation();
+        // TODO: implement dessert function
+        console.log("dessert be like");
+    }
+
+    function billOut(event: ThreeEvent<PointerEvent>) {
+        event.stopPropagation();
+        // TODO: implement billOut function;
+        console.log("billOut be like");
+    }
+
     // Interior Lights function
     function InteriorLights({ scene }: { scene: THREE.Object3D }) {
       const lightEntries = useMemo(() => {
@@ -150,6 +176,39 @@ function Model({
               onPointerOut={handlePointerOut}
           />
         )}
+        {nodes.Appetizers && (
+          <primitive
+              object={nodes.Appetizers}
+              onClick={appetizer}
+              onPointerOver={handlePointerOver}
+              onPointerOut={handlePointerOut}
+          />
+        )}
+        {nodes.Mains && (
+          <primitive
+              object={nodes.Mains}
+              onClick={mains}
+              onPointerOver={handlePointerOver}
+              onPointerOut={handlePointerOut}
+          />
+        )}      
+        {nodes.Dessert && (
+          <primitive
+              object={nodes.Dessert}
+              onClick={dessert}
+              onPointerOver={handlePointerOver}
+              onPointerOut={handlePointerOut}
+           />
+        )}
+        {nodes.BillOut && (
+          <primitive
+              object={nodes.BillOut}
+              onClick={billOut}
+              onPointerOver={handlePointerOver}
+              onPointerOut={handlePointerOut}
+          />
+        )}
+
     </>
 
 }
@@ -194,10 +253,6 @@ export default function App() {
             <LoadingScreen />
             <Menu />
 
-            { /*
-            {!started && <StartScreen onStart={() => setStarted(true)} />}
-            {started && <LoadingScreen />}
-            */ }
         </div>
     )
 }
