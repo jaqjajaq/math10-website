@@ -38,10 +38,10 @@ export default function About({ onClose }: AboutProps) {
                 <p>This website was made to exercise our data gathering and analytics skills for the Math 10 subject in the Ateneo de Manila University. This project features 3D Models for the graphs and interactable objects in the scene.</p>
                 <p className="my-3">The following dependencies were used in the making of this project:</p>
                 <ul className="list-disc pl-6 mx-5 my-3">
-                    <li>React Three Fiber</li>
-                    <li>React Three Drei</li>
-                    <li>Node.js</li>
-                    <li>Tailwind CSS</li>
+                    <li><a href="https://r3f.docs.pmnd.rs/getting-started/introduction" target="_blank">React Three Fiber</a></li>
+                    <li><a href="https://drei.docs.pmnd.rs/getting-started/introduction" target="_blank">React Three Drei</a></li>
+                    <li><a href="https://nodejs.org" target="_blank">Node.js</a></li>
+                    <li><a href="https://tailwindcss.com" target="_blank">Tailwind CSS</a></li>
                 </ul>
               <p>Most importantly, this project was made not only to exercise the material we have learned in class, it serves as an outlet for the group to showcase their current skills in web development, and to go beyond the requirements set in the task.</p>
               </div>
