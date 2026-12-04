@@ -1,9 +1,22 @@
 import MenuButton from "./MenuButton.tsx";
-
+import { createRoot } from "react-dom/client";
+import About from "./About.tsx";
 function openGithub() {
     window.open('https://github.com/jaqjajaq/math10-website', '_blank', 'noopener,noreferrer');
 }
 
+function openAbout() {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+
+    const close = () => {
+        root.unmount();
+        host.remove();
+    };
+
+    root.render(<About onClose={close} />);
+}
 export default function Menu() {
     return <>
         <div className="fixed inset-8 p-2 z-[999] h-fit text-white bg-rose-800/60 backdrop-blur-3xl rounded-lg grid grid-cols-3 items-center min-h-0">
@@ -16,7 +29,7 @@ export default function Menu() {
             <span className="flex justify-center">Interact with certain objects, or click on the door to start!</span>
 
             <div className="flex flex-row justify-end gap-2">
-                <MenuButton>About</MenuButton>
+                <MenuButton onClick={openAbout}>About</MenuButton>
                 <MenuButton>Credits</MenuButton>
                 <MenuButton onClick={openGithub}>Github</MenuButton>
             </div>
