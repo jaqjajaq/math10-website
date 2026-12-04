@@ -71,7 +71,7 @@ function Model({
         event.stopPropagation();
         setModelUrl('/cafewtf_interior.glb')
     }
-
+    
     function handlePointerOver(event: ThreeEvent<PointerEvent>) {
         event.stopPropagation();
         setHovered(true);
