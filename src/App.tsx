@@ -20,7 +20,7 @@ function Model({
   modelUrl: string
   setModelUrl: (url: string) => void
 }) {
-    const isInside = modelUrl !== MODEL_URL;
+    let isInside = modelUrl !== MODEL_URL;
     const { nodes,  scene } = useGLTF(modelUrl);
     console.log(modelUrl, Object.keys(nodes))
     const [hovered, setHovered]= useState(false);
@@ -71,7 +71,7 @@ function Model({
         event.stopPropagation();
         setModelUrl('/cafewtf_interior.glb')
     }
-
+    
     function handlePointerOver(event: ThreeEvent<PointerEvent>) {
         event.stopPropagation();
         setHovered(true);
