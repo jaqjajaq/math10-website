@@ -20,7 +20,7 @@ function Model({
   modelUrl: string
   setModelUrl: (url: string) => void
 }) {
-    let isInside = modelUrl !== MODEL_URL;
+    const isInside = modelUrl !== MODEL_URL;
     const { nodes,  scene } = useGLTF(modelUrl);
     console.log(modelUrl, Object.keys(nodes))
     const [hovered, setHovered]= useState(false);
