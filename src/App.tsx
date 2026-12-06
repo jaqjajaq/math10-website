@@ -1,5 +1,5 @@
-import { Suspense, useLayoutEffect, useMemo, useState } from 'react'
-import { Canvas, type ThreeEvent, useThree, createPortal } from '@react-three/fiber'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { Canvas, type ThreeEvent, useThree, useFrame, createPortal } from '@react-three/fiber'
 import { OrbitControls, useGLTF, Stars } from '@react-three/drei'
 import { EffectComposer, Bloom, ToneMapping } from '@react-three/postprocessing'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -9,16 +9,25 @@ import * as THREE from 'three'
 import Surroundings from './components/Surroundings.tsx'
 import Menu from './components/Menu'
 import LoadingScreen from "./components/LoadingScreen.tsx"
+import DishStage from './components/DishStage.tsx'
+import CameraRig from './components/CameraRig.tsx'
+import CoursePanel from './components/CoursePanel.tsx'
+import { COURSES, getCourse, servedDish, type CourseId } from './courses'
+import { SEAT_POS, SEAT_VIEW, MENU_PARTS, MENU_ASIDE_OFFSET, dishView } from './table'
 
 const MODEL_URL = '/scene.glb'
-// Seat Position and view, change values here if u want
-const SEAT_POS = new THREE.Vector3(-20,-3,-26);
+const INTERIOR_URL = '/cafewtf_interior.glb'
+
 function Model({
   modelUrl,
   setModelUrl,
+  onOrder,
+  menuAside,
 }: {
   modelUrl: string
   setModelUrl: (url: string) => void
+  onOrder: (course: CourseId) => void
+  menuAside: boolean
 }) {
     const isInside = modelUrl !== MODEL_URL;
     const { nodes,  scene } = useGLTF(modelUrl);
@@ -66,10 +75,29 @@ function Model({
       controls.target.copy(camera.position).addScaledVector(direction, 0.01);
       controls.update()
     }, [isInside, camera, controls])
+
+    // Slide the menu aside while a dish is on the table, and back when returning to the menu
+    const menuParts = useMemo(() => {
+      return MENU_PARTS
+        .map((name) => nodes[name])
+        .filter((obj): obj is THREE.Object3D => !!obj)
+        .map((obj) => {
+          obj.userData.baseX ??= obj.position.x; // remember where it started
+          return obj;
+        });
+    }, [nodes]);
+
+    useFrame((_, dt) => {
+      for (const obj of menuParts) {
+        const targetX = obj.userData.baseX + (menuAside ? MENU_ASIDE_OFFSET : 0);
+        obj.position.x = THREE.MathUtils.damp(obj.position.x, targetX, 6, dt);
+      }
+    });
+
     // Event Functions
     function handleDoorClicked(event: ThreeEvent<MouseEvent>) {
         event.stopPropagation();
-        setModelUrl('/cafewtf_interior.glb')
+        setModelUrl(INTERIOR_URL)
     }
     
     function handlePointerOver(event: ThreeEvent<PointerEvent>) {
@@ -83,26 +111,22 @@ function Model({
     
     function appetizer(event: ThreeEvent<PointerEvent>) {
         event.stopPropagation();
-        // TODO: implement appetizer function
-        console.log("appetizer be like");
+        onOrder('appetizers');
     }
 
     function mains(event: ThreeEvent<PointerEvent>) {
         event.stopPropagation();
-        // TOOD: implement mains function
-        console.log("mains be like");
+        onOrder('mains');
     }
 
     function dessert(event: ThreeEvent<PointerEvent>) {
         event.stopPropagation();
-        // TODO: implement dessert function
-        console.log("dessert be like");
+        onOrder('dessert');
     }
 
     function billOut(event: ThreeEvent<PointerEvent>) {
         event.stopPropagation();
-        // TODO: implement billOut function;
-        console.log("billOut be like");
+        onOrder('billout');
     }
 
     // Interior Lights function
@@ -209,21 +233,115 @@ function Model({
           />
         )}
 
+        {/* invisible boxes so clicking between the letters still counts */}
+        {([
+          [nodes.Appetizers, appetizer],
+          [nodes.Mains, mains],
+          [nodes.Dessert, dessert],
+          [nodes.BillOut, billOut],
+        ] as const).map(([target, onClick]) =>
+          target instanceof THREE.Mesh && (
+            <MenuHitbox
+              key={target.uuid}
+              target={target}
+              onClick={onClick}
+              onPointerOver={handlePointerOver}
+              onPointerOut={handlePointerOut}
+            />
+          )
+        )}
+
     </>
 
+}
+
+// An invisible box around a menu item's text, attached to the text so it slides with the menu.
+function MenuHitbox({
+  target,
+  onClick,
+  onPointerOver,
+  onPointerOut,
+}: {
+  target: THREE.Mesh
+  onClick: (event: ThreeEvent<PointerEvent>) => void
+  onPointerOver: (event: ThreeEvent<PointerEvent>) => void
+  onPointerOut: () => void
+}) {
+  const box = useMemo(() => {
+    target.geometry.computeBoundingBox();
+    const b = target.geometry.boundingBox!;
+    return {
+      center: b.getCenter(new THREE.Vector3()),
+      size: b.getSize(new THREE.Vector3()).addScalar(0.1),
+    };
+  }, [target]);
+
+  return createPortal(
+    <mesh
+      position={box.center}
+      visible={false}
+      onClick={onClick}
+      onPointerOver={onPointerOver}
+      onPointerOut={onPointerOut}
+    >
+      <boxGeometry args={[box.size.x, box.size.y, box.size.z]} />
+    </mesh>,
+    target
+  );
 }
 
 export default function App() {
     //const [started, setStarted] = useState(false)
     const [modelUrl, setModelUrl] = useState(MODEL_URL);
     const isInside = modelUrl !== MODEL_URL;
+
+    // which course is on the table (null = looking at the menu)
+    const [order, setOrder] = useState<{ course: CourseId; dish: number } | null>(null);
+    const course = order ? getCourse(order.course) : null;
+    // the graph on the table (text-only dishes keep the previous graph)
+    const served = course && order ? servedDish(course, order.dish) : null;
+    const cameraView = !isInside ? null : served ? dishView(served) : SEAT_VIEW;
+
+    const orderCourse = (id: CourseId) => setOrder({ course: id, dish: 0 });
+    const backToMenu = () => setOrder(null);
+    const changeDish = (step: number) =>
+      setOrder((o) => {
+        if (!o) return o;
+        const count = getCourse(o.course).dishes.length;
+        return { ...o, dish: Math.min(count - 1, Math.max(0, o.dish + step)) };
+      });
+
+    // keyboard: Esc = back to menu, arrows = switch dishes
+    useEffect(() => {
+      function onKey(e: KeyboardEvent) {
+        if (e.key === 'Escape') setOrder(null);
+        if (e.key === 'ArrowRight') changeDish(1);
+        if (e.key === 'ArrowLeft') changeDish(-1);
+      }
+      window.addEventListener('keydown', onKey);
+      return () => window.removeEventListener('keydown', onKey);
+    }, []);
+
+    const hint = !isInside
+      ? 'Interact with certain objects, or click on the door to start!'
+      : course
+        ? `Now serving: ${course.label}`
+        : 'Click a course on the menu to order!';
+
     return (
         <div style={{ width: '100vw', height: '100vh' }}>
             <Canvas shadows gl={{antialias:false}} camera={{ position: [100, 100, 100], fov: 60 }}>
                 <Suspense fallback={null}>
                     { /* <Gltf src={MODEL_URL} castShadow receiveShadow /> */ }
-                    <Model modelUrl={modelUrl} setModelUrl={setModelUrl}/>
+                    <Model
+                      modelUrl={modelUrl}
+                      setModelUrl={setModelUrl}
+                      onOrder={orderCourse}
+                      menuAside={!!served}
+                    />
                 </Suspense>
+                {isInside && <DishStage dish={served} />}
+                <CameraRig view={cameraView} />
                 {isInside && (
                   <>
                   <color attach="background" args={['#05070d']} />
@@ -251,10 +369,22 @@ export default function App() {
             </Canvas>
 
             <LoadingScreen />
-            <Menu />
+            <Menu hint={hint} />
+            {course && order && (
+              <CoursePanel
+                course={course}
+                dishIndex={order.dish}
+                onPrev={() => changeDish(-1)}
+                onNext={() => changeDish(1)}
+                onOrder={(c) => orderCourse(c.id)}
+                onBack={backToMenu}
+              />
+            )}
 
         </div>
     )
 }
 
 useGLTF.preload(MODEL_URL)
+useGLTF.preload(INTERIOR_URL)
+COURSES.forEach((c) => c.dishes.forEach((d) => d.model && useGLTF.preload(d.model)))
