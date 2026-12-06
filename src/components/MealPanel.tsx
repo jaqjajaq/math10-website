@@ -1,15 +1,17 @@
 import {useEffect, useState} from 'react'
 
-import type {CourseId} from './MenuCard.tsx'
-import {MEALS} from '../meals.ts'
+import {MEALS, getMeal, type MealId} from '../meals.ts'
 
-/** The scrollable text zone on the right side of the meal view. */
-export default function MealPanel({course, showChart, onShowChart}: {
-    course: CourseId
+/** The text zone on the right side of the meal view. */
+export default function MealPanel({mealId, showChart, onShowChart, onPrev, onNext}: {
+    mealId: MealId
     showChart: boolean
     onShowChart: (show: boolean) => void
+    onPrev: () => void
+    onNext: () => void
 }) {
-    const meal = MEALS[course]
+    const meal = getMeal(mealId)
+    const position = MEALS.findIndex((m) => m.id === mealId) + 1
     const [visible, setVisible] = useState(false)
 
     // flip to visible after the first paint so the slide-in transition has a start state
@@ -48,31 +50,44 @@ export default function MealPanel({course, showChart, onShowChart}: {
                         </div>
                     )}
                 </div>
-                <p className="italic text-lg text-[#3a1d12]/80 mt-1">{meal.question}</p>
             </header>
 
-            {/* only this part scrolls */}
-            <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-8">
-                {meal.sections.map((section) => (
-                    <section key={section.heading} className="flex flex-col gap-3">
-                        <h3 className="text-2xl font-bold">{section.heading}</h3>
-                        {section.body.map((block, i) =>
-                            typeof block === 'string' ? (
-                                <p key={i} className="leading-relaxed">{block}</p>
-                            ) : (
-                                <ul key={i} className="list-disc pl-6 flex flex-col gap-1 leading-relaxed">
-                                    {block.map((item) => <li key={item}>{item}</li>)}
-                                </ul>
-                            )
-                        )}
-                        {section.sources && (
-                            <p className="text-sm text-[#3a1d12]/60">
-                                {section.sources.length > 1 ? 'Sources' : 'Source'}: {section.sources.join('; ')}
-                            </p>
-                        )}
-                    </section>
-                ))}
+            {/* only this part scrolls; key = start at the top again for every meal */}
+            <div key={meal.id} className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-3 animate-fade-in">
+                {meal.body.map((block, i) =>
+                    typeof block === 'string' ? (
+                        <p key={i} className="leading-relaxed">{block}</p>
+                    ) : (
+                        <ul key={i} className="list-disc pl-6 flex flex-col gap-1 leading-relaxed">
+                            {block.map((item) => <li key={item}>{item}</li>)}
+                        </ul>
+                    )
+                )}
+                {meal.sources && (
+                    <p className="text-sm text-[#3a1d12]/60 mt-2">
+                        {meal.sources.length > 1 ? 'Sources' : 'Source'}: {meal.sources.join('; ')}
+                    </p>
+                )}
             </div>
+
+            {/* go through the menu without going back to it (also the ← → keys) */}
+            <footer className="flex items-center justify-between gap-2 px-6 py-3 border-t-2 border-[#7a2e1f]/40 font-sans text-sm">
+                <button
+                    type="button"
+                    onClick={onPrev}
+                    className="cursor-pointer rounded-md border-2 border-[#7a2e1f] px-3 py-1 text-[#7a2e1f] hover:bg-[#7a2e1f]/10 transition-colors"
+                >
+                    ← Previous
+                </button>
+                <span className="text-[#3a1d12]/60">{position} / {MEALS.length}</span>
+                <button
+                    type="button"
+                    onClick={onNext}
+                    className="cursor-pointer rounded-md border-2 border-[#7a2e1f] px-3 py-1 bg-[#7a2e1f] text-[#f5ecd7] hover:brightness-125 transition-all"
+                >
+                    Next →
+                </button>
+            </footer>
         </aside>
     )
 }

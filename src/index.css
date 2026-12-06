@@ -101,3 +101,8 @@ html, body, #root {
 a:hover {
   text-decoration: underline;
 }
+
+/* the HTML on the table (menu card, receipt) follows the camera's lens shift, see CameraRig.tsx */
+.view-shifted {
+  translate: calc(var(--view-shift-x, 0) * 100%) calc(var(--view-shift-y, 0) * -100%);
+}

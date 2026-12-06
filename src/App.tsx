@@ -9,13 +9,15 @@ import * as THREE from 'three'
 import Surroundings from './components/Surroundings.tsx'
 import Menu from './components/Menu'
 import LoadingScreen from "./components/LoadingScreen.tsx"
-import MenuCard, {type CourseId} from "./components/MenuCard.tsx"
+import MenuCard from "./components/MenuCard.tsx"
 import CameraRig from "./components/CameraRig.tsx"
 import MealStage from "./components/MealStage.tsx"
 import MealPanel from "./components/MealPanel.tsx"
 import Receipt from "./components/Receipt.tsx"
+import WarmLights from "./components/WarmLights.tsx"
+import DoorHighlight from "./components/DoorHighlight.tsx"
 import {viewReducer, INITIAL_VIEW, type ViewState, type ViewEvent} from "./viewMachine.ts"
-import {SEAT_POS} from "./cameraPoses.ts"
+import {SEAT_POS, OUTSIDE_POS, OUTSIDE_TARGET} from "./cameraPoses.ts"
 
 const MODEL_URL = '/scene.glb'
 // Seat Position and view: moved to cameraPoses.ts, change values there if u want
@@ -101,20 +103,6 @@ function Model({
         setHovered(false);
     }
 
-    function appetizer() {
-        // TODO: implement appetizer function
-        console.log("appetizer be like");
-    }
-
-    function mains() {
-        // TOOD: implement mains function
-        console.log("mains be like");
-    }
-
-    function dessert() {
-        // TODO: implement dessert function
-        console.log("dessert be like");
-    }
 
     // Interior Lights function
     function InteriorLights({scene}: { scene: THREE.Object3D }) {
@@ -171,17 +159,12 @@ function Model({
             />
         )}
         <InteriorLights scene={scene}/>
-        {nodes.Wood_Light && (
-            <primitive
-                object={nodes.Wood_Light}
-                onClick={handleDoorClicked}
-                onPointerOver={handlePointerOver}
-                onPointerOut={handlePointerOut}
-            />
-        )}
-        {nodes.Wood_Darker && (
-            <primitive
-                object={nodes.Wood_Darker}
+        {/* the doors: a see-through panel over each one, the only thing that takes you inside.
+            (The wood meshes used to be clickable, but Wood_Light is all the wood on the building,
+            and making them separate <primitive>s made the doors vanish after coming back out.) */}
+        {!isInside && (
+            <DoorHighlight
+                hovered={hovered}
                 onClick={handleDoorClicked}
                 onPointerOver={handlePointerOver}
                 onPointerOut={handlePointerOut}
@@ -204,12 +187,7 @@ function Model({
             <MenuCard
                 interactive={view.name === 'menu'} // the menu's buttons only work once zoomed in
                 highlighted={hovered && view.name === 'seat'}
-                onSelect={(id: CourseId) => {
-                    if (id === 'appetizers') appetizer();
-                    if (id === 'mains') mains();
-                    if (id === 'dessert') dessert();
-                    dispatch({type: 'ORDER', course: id});
-                }}
+                onSelect={(meal) => dispatch({type: 'ORDER', meal})}
             />
         )}
 
@@ -224,6 +202,12 @@ export default function App() {
     const [view, dispatch] = useReducer(viewReducer, INITIAL_VIEW); // seat / menu / meal, see viewMachine.ts
     const [showChart, setShowChart] = useState(false); // meal view: 2D chart image instead of the 3D graph
 
+    // back out to the street: outside model, camera reset in CameraRig
+    function leaveCafe() {
+        setModelUrl(MODEL_URL);
+        dispatch({type: 'EXIT'});
+    }
+
     function billOut() {
         dispatch({type: 'BILL_OUT'}); // zooms to the receipt, see viewMachine.ts
     }
@@ -232,6 +216,9 @@ export default function App() {
     useEffect(() => {
         function onKeyDown(e: KeyboardEvent) {
             if (e.key === 'Escape') dispatch({type: 'BACK'});
+            // (ignored by the state machine unless a meal is open)
+            if (e.key === 'ArrowRight') dispatch({type: 'NEXT_MEAL'});
+            if (e.key === 'ArrowLeft') dispatch({type: 'PREV_MEAL'});
         }
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
@@ -239,14 +226,15 @@ export default function App() {
 
     return (
         <div style={{width: '100vw', height: '100vh'}}>
-            <Canvas shadows gl={{antialias: false}} camera={{position: [100, 100, 100], fov: 60}}>
+            <Canvas shadows gl={{antialias: false}} camera={{position: OUTSIDE_POS.toArray(), fov: 60}}>
                 <Suspense fallback={null}>
                     { /* <Gltf src={MODEL_URL} castShadow receiveShadow /> */}
                     <Model modelUrl={modelUrl} setModelUrl={setModelUrl} view={view} dispatch={dispatch}/>
                 </Suspense>
-                <CameraRig view={view}/>
-                {isInside && <MealStage course={view.name === 'meal' ? view.course : null} showChart={showChart}/>}
+                <CameraRig view={view} inside={isInside} showChart={showChart}/>
+                {isInside && <MealStage mealId={view.name === 'meal' ? view.meal : null} showChart={showChart}/>}
                 {isInside && <Receipt show={view.name === 'bill'}/>}
+                {isInside && <WarmLights/>}
                 {isInside && (
                     <>
                         <color attach="background" args={['#05070d']}/>
@@ -264,7 +252,9 @@ export default function App() {
                     maxDistance={isInside ? 1 : 150}
                     minPolarAngle={isInside ? Math.PI * 0.25 : 0}
                     maxPolarAngle={isInside ? Math.PI * 0.75 : Math.PI / 2}
-                    target={isInside ? [-20, -3.11, -26] : [0, 10, 0]}
+                    target={isInside ? [-20, -3.11, -26] : OUTSIDE_TARGET.toArray()}
+
+                    dampingFactor={isInside ? 0.25 : 0.05}
                 />
 
                 <EffectComposer multisampling={0}>
@@ -276,17 +266,34 @@ export default function App() {
             <LoadingScreen/>
             <Menu/>
             {isInside && view.name === 'meal' && (
-                <MealPanel course={view.course} showChart={showChart} onShowChart={setShowChart}/>
+                <MealPanel
+                    mealId={view.meal}
+                    showChart={showChart}
+                    onShowChart={setShowChart}
+                    onPrev={() => dispatch({type: 'PREV_MEAL'})}
+                    onNext={() => dispatch({type: 'NEXT_MEAL'})}
+                />
             )}
-            {isInside && view.name !== 'seat' && (
-                <button
-                    type="button"
-                    onClick={() => dispatch({type: 'BACK'})}
-                    className="fixed bottom-8 left-8 z-[999] cursor-pointer rounded-lg px-5 py-3 text-white bg-rose-800/60 backdrop-blur-3xl border border-rose-500 hover:bg-rose-500/50 transition-all"
-                >
-                    ← {view.name === 'menu' ? 'Close menu' : view.name === 'meal' ? 'Back to menu' : 'Back to your seat'}
-                    {' '}<span className="text-white/60 text-sm">(Esc)</span>
-                </button>
+            {isInside && (
+                <div className="fixed bottom-8 left-8 z-[999] flex gap-2">
+                    {view.name !== 'seat' && (
+                        <button
+                            type="button"
+                            onClick={() => dispatch({type: 'BACK'})}
+                            className="cursor-pointer rounded-lg px-5 py-3 text-white bg-rose-800/60 backdrop-blur-3xl border border-rose-500 hover:bg-rose-500/50 transition-all"
+                        >
+                            ← {view.name === 'menu' ? 'Close menu' : view.name === 'meal' ? 'Back to menu' : 'Back to your seat'}
+                            {' '}<span className="text-white/60 text-sm">(Esc)</span>
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={leaveCafe}
+                        className="cursor-pointer rounded-lg px-5 py-3 text-white/80 bg-black/40 backdrop-blur-3xl border border-white/20 hover:bg-black/60 hover:text-white transition-all"
+                    >
+                        Leave cafe
+                    </button>
+                </div>
             )}
             {isInside && view.name !== 'bill' && (
                 <button
@@ -303,3 +310,4 @@ export default function App() {
 }
 
 useGLTF.preload(MODEL_URL)
+useGLTF.preload('/cafewtf_interior.glb') // loaded up front, so going inside doesn't blank the screen

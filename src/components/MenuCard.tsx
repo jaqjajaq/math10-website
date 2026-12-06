@@ -1,44 +1,12 @@
 import {Html} from '@react-three/drei'
 
 import {CARD_POSITION, CARD_ROTATION, CARD_WIDTH, CARD_HEIGHT} from '../menuCardPlacement.ts'
+import {CATEGORIES, MEALS, type MealId} from '../meals.ts'
 
-export type CourseId = 'appetizers' | 'mains' | 'dessert' // (bill out is its own button in App, not on the menu)
-
-interface MenuItem {
-    id: CourseId
-    section: string
-    name: string
-    description: string
-    price: string
-}
-
-// Edit the menu text here
-const ITEMS: MenuItem[] = [
-    {
-        id: 'appetizers',
-        section: 'Appetizer',
-        name: 'Healthy Plate',
-        description: 'What is a healthy meal, and how much does it cost?',
-        price: '₱62.30',
-    },
-    {
-        id: 'mains',
-        section: 'Main Course',
-        name: 'Filipino Plate',
-        description: 'What do Filipinos actually eat?',
-        price: '₱120.00',
-    },
-    {
-        id: 'dessert',
-        section: 'Dessert',
-        name: 'Dessert',
-        description: 'What can be done about it?',
-        price: '₱22.58',
-    },
-]
+// The menu's text comes from meals.ts (categories, and the meals in each)
 
 export default function MenuCard({onSelect, interactive, highlighted}: {
-    onSelect: (id: CourseId) => void
+    onSelect: (id: MealId) => void
     /** false = clicks pass through to the 3D card underneath (used to zoom in) */
     interactive: boolean
     /** soft glow, e.g. while the mouse is over the card from the seat */
@@ -51,6 +19,7 @@ export default function MenuCard({onSelect, interactive, highlighted}: {
             position={CARD_POSITION}
             rotation={CARD_ROTATION}
             zIndexRange={[100, 0]} // stay under the top bar, popups and loading screen
+            wrapperClass="view-shifted" // follows the camera's lens shift (CameraRig)
             pointerEvents={interactive ? 'auto' : 'none'}
         >
             <div
@@ -64,32 +33,36 @@ export default function MenuCard({onSelect, interactive, highlighted}: {
                     <div className="h-full border-2 border-[#7a2e1f] px-8 py-10 flex flex-col">
 
                         <header className="text-center">
-                            <p className="text-3xl tracking-[0.4em] uppercase text-[#7a2e1f]">Cafe</p>
-                            <h1 className="text-[7rem] leading-none font-bold">WTF</h1>
-                            <p className="text-3xl italic mt-2">Where's the Food?</p>
-                            <div className="mx-auto mt-8 w-2/3 border-t-2 border-[#7a2e1f]"/>
+                            <p className="text-2xl tracking-[0.4em] uppercase text-[#7a2e1f]">Cafe</p>
+                            <h1 className="text-[5rem] leading-none font-bold">WTF</h1>
+                            <p className="text-2xl italic mt-1">Where's the Food?</p>
                         </header>
 
-                        <ul className="flex-1 flex flex-col justify-evenly">
-                            {ITEMS.map((item) => (
-                                <li key={item.id}>
-                                    <button
-                                        type="button"
-                                        onClick={() => onSelect(item.id)}
-                                        className="w-full text-left cursor-pointer rounded-lg px-4 py-3 transition-colors hover:bg-[#7a2e1f]/10"
-                                    >
-                                        <p className="text-3xl uppercase tracking-[0.3em] text-[#7a2e1f]">{item.section}</p>
-                                        <div className="flex items-baseline">
-                                            <span className="text-5xl font-bold">{item.name}</span>
-                                            {/* dotted leader between name and price */}
-                                            <span className="flex-1 mx-4 border-b-4 border-dotted border-[#3a1d12]/40"/>
-                                            <span className="text-5xl font-bold">{item.price}</span>
-                                        </div>
-                                        <p className="text-4xl italic mt-2 text-[#3a1d12]/80">{item.description}</p>
-                                    </button>
-                                </li>
+                        <div className="flex-1 flex flex-col justify-evenly mt-4">
+                            {CATEGORIES.map((category) => (
+                                <section key={category.id}>
+                                    {/* category heading between two lines */}
+                                    <div className="flex items-center gap-4 mb-1">
+                                        <span className="flex-1 border-t-2 border-[#7a2e1f]/60"/>
+                                        <h2 className="text-2xl uppercase tracking-[0.35em] text-[#7a2e1f]">{category.label}</h2>
+                                        <span className="flex-1 border-t-2 border-[#7a2e1f]/60"/>
+                                    </div>
+                                    <ul>
+                                        {MEALS.filter((meal) => meal.category === category.id).map((meal) => (
+                                            <li key={meal.id}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => onSelect(meal.id)}
+                                                    className="w-full text-left cursor-pointer rounded-lg px-3 py-1.5 text-[28px] leading-tight font-semibold transition-colors hover:bg-[#7a2e1f]/10"
+                                                >
+                                                    {meal.name}
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
                             ))}
-                        </ul>
+                        </div>
 
                     </div>
                 </div>

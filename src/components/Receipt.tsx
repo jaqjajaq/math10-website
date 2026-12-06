@@ -90,7 +90,7 @@ function SlidingReceipt({show, onGone}: { show: boolean; onGone: () => void }) {
     return (
         <group ref={group} position={[restX + SLIDE_FROM, MEAL_SPOT.y + 0.01, MEAL_SPOT.z]}>
             <group quaternion={FLAT_ON_TABLE}>
-                <Html transform distanceFactor={1} zIndexRange={[100, 0]} pointerEvents="none">
+                <Html transform distanceFactor={1} zIndexRange={[100, 0]} pointerEvents="none" wrapperClass="view-shifted">
                     <ReceiptPaper/>
                 </Html>
             </group>
