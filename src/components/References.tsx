@@ -119,7 +119,7 @@ export default function References({ onClose }: ReferencesProps) {
 
     return (
         <div
-            className={`fixed inset-8 p-4 z-[999] text-white bg-rose-800/60 backdrop-blur-3xl rounded-lg flex flex-col overflow-auto scrollbar-none
+            className={`fixed inset-8 p-4 z-[999] text-white bg-rose-800/60 backdrop-blur-3xl rounded-lg flex flex-col
                 transition-all duration-300 ease-out p-10
                 ${visible ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-4"}`}
         >
@@ -128,7 +128,7 @@ export default function References({ onClose }: ReferencesProps) {
                 <CloseButton onClick={handleClose} />
             </div>
 
-            <div className="flex-1 overflow-auto mt-2">
+            <div className="flex-1 overflow-auto mt-2 scrollbar-none">
                 <ul className="flex flex-col gap-3">
                     {references.map((r) => (
                         <li
