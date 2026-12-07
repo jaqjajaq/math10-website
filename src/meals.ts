@@ -170,7 +170,6 @@ export const MEALS: Meal[] = [
                 'Added sugar: less than 10% (under 74 kcal, or 19 g)',
                 'Trans fat: 0% (0 g; Department of Health, 2021)',
             ],
-            "We used these targets to build the sample meal in the next dish, so that it isn't just cheap, but actually healthy.",
         ],
     },
     {
@@ -181,7 +180,7 @@ export const MEALS: Meal[] = [
         plate: MEAL_COST_LABELS,
         image: '/graphs/healthy-meal-cost.png',
         body: [
-            'We came up with a sample home-cooked meal that meets those targets, in order to see what the price of a typical healthy meal would be.',
+            'We came up with a sample home-cooked meal that meets those targets previously mentioned, in order to see what the price of a typical healthy meal would be.',
             "Let's start with rice, the staple carbohydrate on every Filipino's plate. As of November 2026, local regular-milled rice averages ₱46.29 per kilo, according to the Bantay Presyo retail price monitoring of the Department of Agriculture (DA, 2026). According to the Philippine Food Exchange Lists (Orense et al., 2021), half a cup of cooked rice has 100 calories, 23 g of carbohydrates and 2 g of protein. A realistic serving within the 743-calorie goal is 2 cups, which provides 400 calories, 92 g of carbohydrates, 8 g of protein and 0 g of fat, for around ₱6.94 when cooked at home.",
             'Next is protein, where the suggested intake is 19–28 g (74–111 calories) per meal. One affordable, everyday Filipino staple is tilapia. A medium-sized tilapia, priced at ₱172.29 per kilo (DA, 2026), costs about ₱20.67 and provides 123 calories, 24 g of protein, 3 g of fat and 0 g of carbohydrates (Orense et al., 2021).',
             'Vegetables and fruit round out the remaining carbohydrates, fiber and micronutrients. One cup of cooked kangkong (₱11.00, 16 calories, 3 g of carbohydrates) and one medium banana (₱9.94, 80 calories, 20 g of carbohydrates and 12 g of natural sugars) bring the plate into balance (DA, 2026; Orense et al., 2021).',
@@ -279,7 +278,7 @@ export const MEALS: Meal[] = [
             'Based on the study, the average Filipino diet is not that healthy.',
             "Rice taking up 58% of a Filipino's total daily energy intake is too big of a carbohydrate load. On its own, rice already passes the 55% minimum recommended for all carbohydrates combined, which leaves little room for other sources like fruits and vegetables.",
             "Meanwhile, other food groups such as vegetables and fish don't get as much attention as they need, given their health benefits. They're where much of a meal's protein, fiber, vitamins and minerals come from, which rice can't provide on its own.",
-            'This imbalance has real effects. A 2025 FNRI survey reported by the National Nutrition Council (NNC, n.d.) shows it has resulted in both malnutrition, which causes stunting among children, and obesity.',
+            'A 2025 FNRI survey reported by the National Nutrition Council (NNC, n.d.) shows it has resulted in both malnutrition, which causes stunting among children, and obesity.',
         ],
     },
     {
@@ -326,7 +325,7 @@ export const MEALS: Meal[] = [
         category: 'dessert',
         name: 'Which healthy foods are affordable?',
         body: [
-            "Eating healthy on a tight budget isn't hopeless. Affordable options for healthier home-cooked meals include rice paired with tilapia, eggs, monggo, and locally available vegetables such as kangkong and kalabasa.",
+            "Eating healthy on a tight budget isn't completely impossible. Affordable options for healthier home-cooked meals include rice paired with tilapia, eggs, monggo, and locally available vegetables such as kangkong and kalabasa.",
             'These ingredients are a more budget-friendly alternative to buying ready-made carinderia meals, which can cost around ₱120 (Ferranco & Weng, 2026). Families can also choose vegetables and protein sources based on seasonal availability and market prices, to keep their meals nutritious without spending too much.',
             'For affordable and nutritious meals, families can try:',
             [
@@ -337,7 +336,7 @@ export const MEALS: Meal[] = [
                 'Kalabasa or sweet potato dishes',
             ],
             'Other budget-friendly choices include bananas and papayas for fruit, while tofu can serve as a more affordable alternative to meat. These are common ingredients that can be mixed and matched to create simple, balanced meals without relying on expensive or imported products.',
-            "Even so, the sample meal in the appetizers, made from these same kinds of ingredients, still costs ₱62.30, well above the ₱22.58 budget. Smart shopping helps, but it can't close the gap on its own.",
+            "Even so, the sample meal in the appetizers, made from these same kinds of ingredients, still costs ₱62.30, well above the ₱22.58 budget. Smart shopping can help, but it doesn't solve the problem on its own.",
         ],
     },
     {
@@ -347,7 +346,7 @@ export const MEALS: Meal[] = [
         body: [
             'The Philippine government promotes healthy eating through programs such as Pinggang Pinoy, developed by the DOST-FNRI in collaboration with the Department of Health (DOH), the World Health Organization and the National Nutrition Council. It gives Filipinos a visual guide for choosing appropriate food portions on their plate (Department of Science and Technology, 2014).',
             'The government also implements the National Feeding Program under Republic Act No. 11037 (2018), which provides fortified meals and milk to undernourished children in schools and daycare centers. Alongside it, the Gulayan sa Paaralan program encourages vegetable gardening in schools.',
-            "These programs teach people what a healthy plate looks like and feed those most at risk, especially children. What they don't do directly is lower the cost of a healthy meal for the average household, which is the gap this website is about.",
+            "These programs teach people what a healthy plate looks like and feed those most at risk, especially children. However, the issue of high cost of a healthy meal or low meal budget for the average household is still a problem that needs to be addressed directly.",
         ],
     },
     {
@@ -361,7 +360,7 @@ export const MEALS: Meal[] = [
                 'Expanding the Walang Gutom Program, which provides eligible families with ₱3,000 in monthly food credits for nutritious food (Department of Social Welfare and Development, 2025).',
                 'Strengthening partnerships with local farmers to keep fresh produce affordable.',
             ],
-            "For scale: ₱3,000 a month in food credits would raise a family of five's ₱10,161 food budget to ₱13,161, about ₱29.25 per person per meal. That's a real improvement, but still less than half the cost of the ₱62.30 healthy meal, which is why support like this works best together with lower prices on the ingredients themselves.",
+            "For scale: ₱3,000 a month in food credits would raise a family of five's ₱10,161 food budget to ₱13,161, about ₱29.25 per person per meal. It's a good improvement, but still less than half the cost of the ₱62.30 healthy meal, which is why support like this works best together with lower prices on the ingredients themselves.",
         ],
     },
 ]
