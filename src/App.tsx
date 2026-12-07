@@ -16,6 +16,7 @@ import MealPanel from "./components/MealPanel.tsx"
 import Receipt from "./components/Receipt.tsx"
 import WarmLights from "./components/WarmLights.tsx"
 import DoorHighlight from "./components/DoorHighlight.tsx"
+import NightLights from "./components/NightLights.tsx"
 import {viewReducer, INITIAL_VIEW, type ViewState, type ViewEvent} from "./viewMachine.ts"
 import {SEAT_POS, OUTSIDE_POS, OUTSIDE_TARGET} from "./cameraPoses.ts"
 
@@ -242,6 +243,7 @@ export default function App() {
                     </>
                 )}
                 {!isInside && <Surroundings/>}
+                {!isInside && <NightLights/>}
 
                 <OrbitControls
                     makeDefault
