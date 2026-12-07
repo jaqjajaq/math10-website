@@ -119,7 +119,7 @@ export default function References({ onClose }: ReferencesProps) {
 
     return (
         <div
-            className={`fixed inset-8 p-4 z-[999] text-white bg-rose-800/60 backdrop-blur-3xl rounded-lg flex flex-col
+            className={`fixed inset-8 p-4 z-[999] text-white bg-rose-800/60 backdrop-blur-3xl rounded-lg flex flex-col overflow-auto scrollbar-none
                 transition-all duration-300 ease-out p-10
                 ${visible ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-4"}`}
         >
