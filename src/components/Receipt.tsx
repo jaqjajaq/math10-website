@@ -12,11 +12,9 @@ const BUDGET_PER_MEAL = 22.58 // PSA food budget per person, per meal
 
 // TODO(team): make this your final answer
 const CONCLUSION = [
-    "No. On the food budget alone, the average Filipino can't afford a healthy meal. A healthy home-cooked meal costs about ₱62.30, nearly three times the ₱22.58 set aside per meal, and a carinderia meal costs more than five times as much.",
-    'With staples like rice still rising (20.7% inflation), the gap keeps growing. Cooking simple meals from affordable ingredients helps, but closing the gap will also take stronger government support.',
+    "No. On the food budget alone, the average Filipino can't afford a healthy meal. A healthy home-cooked meal costs about ₱62.30, nearly three times the ₱22.58 set aside per meal (Philippine Statistics Authority [PSA], 2026b), and a carinderia meal costs more than five times as much (Ferranco & Weng, 2026).",
+    'With staples like rice still rising at 20.7% a year (PSA, 2026a), the gap keeps growing. Cooking simple meals from affordable ingredients helps, but closing the gap will also take stronger government support.',
 ]
-
-const SOURCES = 'Philippine Statistics Authority (2026); Department of Agriculture (2026); Ferranco & Weng (2026)'
 
 // ---- Layout ----
 
@@ -142,7 +140,6 @@ function ReceiptPaper() {
             <div className="flex-1"/>
             <Divider/>
             <p className="text-center font-bold tracking-[0.2em]">THANK YOU, COME AGAIN!</p>
-            <p className="text-center mt-4 text-[26px] text-[#2b2b2b]/60">Sources: {SOURCES}</p>
         </div>
     )
 }

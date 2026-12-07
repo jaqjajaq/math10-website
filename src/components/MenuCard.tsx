@@ -36,6 +36,11 @@ export default function MenuCard({onSelect, interactive, highlighted}: {
                             <p className="text-2xl tracking-[0.4em] uppercase text-[#7a2e1f]">Cafe</p>
                             <h1 className="text-[5rem] leading-none font-bold">WTF</h1>
                             <p className="text-2xl italic mt-1">Where's the Food?</p>
+                            {/* a short welcome under the name */}
+                            <p className="text-[21px] leading-snug mt-4 mx-6 text-[#3a1d12]/80">
+                                Here at Cafe Where's the Food, we serve information about food in the Philippines.
+                                Specifically, we answer one question: can the Filipino budget afford healthy food?
+                            </p>
                         </header>
 
                         <div className="flex-1 flex flex-col justify-evenly mt-4">

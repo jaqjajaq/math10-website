@@ -11,7 +11,8 @@ interface Reference {
     link?: string; // optional, shown as a link if added
 }
 
-// APA-style list, alphabetical. Edit freely.
+// APA 7 list, alphabetical. The in-text citations in meals.ts and Receipt.tsx point here, so keep them matching.
+// (Same author and year = add a, b: the PSA 2024 and 2026 sources are cited as 2024a/2024b and 2026a/2026b.)
 // TODO(team): double-check the ones marked "check" (their pages couldn't be read automatically, or the date is unclear).
 const references: Reference[] = [
     {
@@ -40,6 +41,11 @@ const references: Reference[] = [
         link: "https://www.dost.gov.ph/knowledge-resources/news/34-2014-news/567-fnri-s-pinggang-pinoy-to-guide-filipinos-on-how-much-to-eat-per-meal",
     },
     {
+        citation: "Department of Science and Technology–Food and Nutrition Research Institute. (2018). Philippine Dietary Reference Intakes 2015: Summary tables.",
+        usedFor: "Daily calorie recommendations and the nutrient split per meal",
+        link: "https://starbucks.ph/docs/PDRI-2018.pdf",
+    },
+    {
         citation: "Department of Social Welfare and Development. (2025). DSWD's Walang Gutom Program identifies beneficiaries based on PSA's Family Income and Expenditure Survey, updated CBMS database.", // check: the page gives no year, and its date may be 2026
         usedFor: "Walang Gutom Program and its ₱3,000 monthly food credits",
         link: "https://www.dswd.gov.ph/dswds-walang-gutom-program-identifies-beneficiaries-based-on-psas-family-income-and-expenditure-survey-updated-cbms-database/",
@@ -53,11 +59,6 @@ const references: Reference[] = [
         citation: "Food and Drug Administration. (2023). FDA Circular No. 2023-009: Adoption of the 2015 Philippine Dietary Reference Intakes (PDRI) as the new dietary standard.",
         usedFor: "The 2015 PDRI as the national dietary standard",
         link: "https://www.fda.gov.ph/fda-circular-no-2023-009-adoption-of-2015-philippine-dietary-reference-intakes-pdri-percent-recommended-energy-intakes-recommended-nutrient-intakes-rei-rni-as-the-new-dietary-standard-of-all-pr/",
-    },
-    {
-        citation: "Food and Nutrition Research Institute, Department of Science and Technology. (2018). Philippine Dietary Reference Intakes 2015: Summary tables.",
-        usedFor: "Daily calorie recommendations and the nutrient split per meal",
-        link: "https://starbucks.ph/docs/PDRI-2018.pdf",
     },
     {
         citation: "National Nutrition Council. (n.d.). Press release.", // check: page title couldn't be read
@@ -75,16 +76,21 @@ const references: Reference[] = [
         link: "https://newsinfo.inquirer.net/2338574/caraga-poverty-rate-drops-to-7-8-in-2025",
     },
     {
-        citation: "Philippine Statistics Authority. (2024). Occupational wage survey.",
+        citation: "Philippine Statistics Authority. (2024a). Occupational wage survey.",
         usedFor: "Average monthly income (₱21,544)",
     },
     {
-        citation: "Philippine Statistics Authority. (2026). Consumer price index and inflation rate.",
+        citation: "Philippine Statistics Authority. (2024b). 2023 full year official poverty statistics [Press release].",
+        usedFor: "Mean income per person by decile, 2023 (Table 2)",
+        link: "https://psa.gov.ph/system/files/phdsd/Press%20Release_2023%20Full%20Year%20Poverty%20Statistics.pdf",
+    },
+    {
+        citation: "Philippine Statistics Authority. (2026a). Consumer price index and inflation rate.",
         usedFor: "Food and overall inflation rates",
         link: "https://psa.gov.ph/price-indices/cpi-ir",
     },
     {
-        citation: "Philippine Statistics Authority. (2026). Family Income and Expenditure Survey (FIES).",
+        citation: "Philippine Statistics Authority. (2026b). Family Income and Expenditure Survey (FIES).",
         usedFor: "Monthly food budget for a family of five (₱10,161)",
         link: "https://psa.gov.ph/statistics/income-expenditure/fies",
     },

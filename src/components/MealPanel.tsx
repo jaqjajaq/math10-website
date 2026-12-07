@@ -63,11 +63,6 @@ export default function MealPanel({mealId, showChart, onShowChart, onPrev, onNex
                         </ul>
                     )
                 )}
-                {meal.sources && (
-                    <p className="text-sm text-[#3a1d12]/60 mt-2">
-                        {meal.sources.length > 1 ? 'Sources' : 'Source'}: {meal.sources.join('; ')}
-                    </p>
-                )}
             </div>
 
             {/* go through the menu without going back to it (also the ← → keys) */}
